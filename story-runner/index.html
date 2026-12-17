@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="會持續生成角色、事件、物品與故事支線的自動故事運行器。" />
   <meta name="theme-color" content="#080b12" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="無盡故事運行器" />
+  <meta property="og:description" content="一個會自己長出人物、物品與事件的世界。線索重複交會時，打開故事入口，用角色的眼睛看見支線。" />
+  <meta property="og:url" content="https://xieyaozhong.github.io/life-simulation-/story-runner/" />
+  <meta property="og:locale" content="zh_TW" />
   <title>無盡故事運行器</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -21,9 +27,12 @@
         <small>Endless Narrative Engine</small>
       </span>
     </a>
-    <div class="status-wrap" aria-live="polite">
-      <span id="statusDot" class="status-dot"></span>
-      <span id="statusText">等待啟動</span>
+    <div class="topbar-right">
+      <div class="status-wrap" aria-live="polite">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">等待啟動</span>
+      </div>
+      <a class="home-link" href="../">← 人生模擬器</a>
     </div>
   </header>
 
@@ -48,6 +57,7 @@
           <span class="button-icon">■</span>停止
         </button>
         <button id="newWorldButton" class="button button-ghost" type="button">生成新世界</button>
+        <button id="exportButton" class="button button-ghost" type="button" title="把目前的故事存成文字檔">匯出故事</button>
         <label class="speed-control" for="speedSelect">
           <span>速度</span>
           <select id="speedSelect">

@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="透過人生選擇，自動生成履歷、學經歷與作品集 Demo 的人生模擬器。" />
+  <meta name="description" content="透過七個人生選擇，自動生成履歷、學經歷與作品集 Demo 的人生模擬器。" />
+  <meta name="theme-color" content="#07111f" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="人生模擬器｜履歷與作品生成" />
+  <meta property="og:description" content="七個人生選擇，生成一份屬於你的履歷、人生原型與作品集。" />
+  <meta property="og:url" content="https://xieyaozhong.github.io/life-simulation-/" />
+  <meta property="og:locale" content="zh_TW" />
   <title>人生模擬器｜履歷與作品生成</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -19,10 +26,11 @@
         <span>Life Path Simulator</span>
       </div>
     </div>
-    <div class="topbar-actions">
-      <button id="resetBtn" class="ghost-btn">重新開始</button>
-      <button id="exportBtn" class="ghost-btn">匯出資料</button>
-    </div>
+    <nav class="topbar-actions" aria-label="頁面操作">
+      <a class="ghost-btn nav-link" href="story-runner/">故事運行器 →</a>
+      <button id="resetBtn" class="ghost-btn" type="button">重新開始</button>
+      <button id="exportBtn" class="ghost-btn" type="button">匯出資料</button>
+    </nav>
   </header>
 
   <main class="app-shell">
@@ -34,7 +42,7 @@
       </div>
       <div class="hero-profile">
         <label for="playerName">角色名稱</label>
-        <input id="playerName" type="text" maxlength="20" value="林星河" placeholder="輸入角色名稱" />
+        <input id="playerName" type="text" maxlength="20" value="林星河" placeholder="輸入角色名稱" autocomplete="off" />
         <label for="lifeGoal">人生主題</label>
         <select id="lifeGoal">
           <option value="自由創作者">自由創作者</option>
@@ -69,12 +77,12 @@
         </div>
       </aside>
 
-      <section class="panel choice-panel">
+      <section id="choicePanel" class="panel choice-panel" aria-live="polite">
         <div id="introScreen" class="screen active">
           <span class="eyebrow">開始模擬</span>
           <h2>這不是測驗，而是一套人生生成器。</h2>
-          <p>每題都沒有標準答案。你的選擇會形成獨特路徑，最後產出可閱讀、可列印、可繼續修改的履歷與作品集。</p>
-          <button id="startBtn" class="primary-btn">開始選擇</button>
+          <p>每題都沒有標準答案。你的選擇會形成獨特路徑，最後產出可閱讀、可列印、可繼續修改的履歷與作品集。進度會自動保存，選錯也可以回到上一題。</p>
+          <button id="startBtn" class="primary-btn" type="button">開始選擇</button>
         </div>
 
         <div id="questionScreen" class="screen">
@@ -85,15 +93,25 @@
           <h2 id="questionTitle"></h2>
           <p id="questionDescription"></p>
           <div id="choices" class="choices"></div>
+          <div class="question-footer">
+            <button id="backBtn" class="text-btn" type="button" hidden>← 上一題</button>
+            <span class="key-hint">可用數字鍵 1–4 快速選擇</span>
+          </div>
         </div>
 
         <div id="resultScreen" class="screen">
-          <span class="eyebrow">模擬完成</span>
+          <span id="resultEyebrow" class="eyebrow">模擬完成</span>
           <h2>你已經走出一條完整的人生路徑。</h2>
-          <p>以下內容依照你的選擇生成。你可以列印成 PDF，或重新開始，探索另一種可能。</p>
+          <div class="archetype-card">
+            <span>人生原型</span>
+            <strong id="archetypeName"></strong>
+            <p id="archetypeLine"></p>
+          </div>
+          <ol id="pathRecap" class="path-recap" aria-label="你的人生路徑"></ol>
           <div class="result-actions">
-            <button id="viewResumeBtn" class="primary-btn">查看生成結果</button>
-            <button id="restartInlineBtn" class="secondary-btn">再玩一次</button>
+            <button id="viewResumeBtn" class="primary-btn" type="button">查看生成結果</button>
+            <button id="backFromResultBtn" class="secondary-btn" type="button">← 修改最後一題</button>
+            <button id="restartInlineBtn" class="secondary-btn" type="button">再玩一次</button>
           </div>
         </div>
       </section>
@@ -104,39 +122,43 @@
         <div>
           <span class="eyebrow">Generated Profile</span>
           <h2>履歷與作品集 Demo</h2>
+          <p class="edit-hint">履歷上的文字都可以直接點擊修改，改好再列印成 PDF。</p>
         </div>
-        <button id="printBtn" class="primary-btn">列印 / 存成 PDF</button>
+        <div class="toolbar-actions">
+          <button id="shareBtn" class="secondary-btn" type="button">分享這條人生</button>
+          <button id="printBtn" class="primary-btn" type="button">列印 / 存成 PDF</button>
+        </div>
       </div>
 
       <article class="resume-sheet" id="resumeSheet">
         <header class="resume-header">
           <div>
             <span class="resume-kicker">LIFE SIMULATION PROFILE</span>
-            <h1 id="resumeName">林星河</h1>
-            <p id="resumeHeadline"></p>
+            <h1 id="resumeName" class="editable" data-single-line>林星河</h1>
+            <p id="resumeHeadline" class="editable" data-single-line></p>
           </div>
           <div class="resume-contact">
-            <span>simulator@example.com</span>
-            <span>Taichung, Taiwan</span>
-            <span>portfolio.demo</span>
+            <span class="editable" data-single-line data-contact="email" data-placeholder="點此填寫 Email"></span>
+            <span class="editable" data-single-line data-contact="location" data-placeholder="點此填寫所在地"></span>
+            <span class="editable" data-single-line data-contact="link" data-placeholder="點此填寫作品集網址"></span>
           </div>
         </header>
 
         <section class="resume-summary">
           <h3>個人摘要</h3>
-          <p id="resumeSummary"></p>
+          <p id="resumeSummary" class="editable"></p>
         </section>
 
         <div class="resume-columns">
           <div class="resume-main">
             <section>
-              <h3>學歷與學習歷程</h3>
-              <div id="educationList" class="resume-list"></div>
+              <h3>工作與實務經歷</h3>
+              <div id="experienceList" class="resume-list"></div>
             </section>
 
             <section>
-              <h3>工作與實務經歷</h3>
-              <div id="experienceList" class="resume-list"></div>
+              <h3>學歷與學習歷程</h3>
+              <div id="educationList" class="resume-list"></div>
             </section>
           </div>
 
@@ -169,9 +191,11 @@
   </main>
 
   <footer>
-    <span>人生模擬器 Prototype</span>
+    <span>人生模擬器 Prototype · <a href="story-runner/">也試試無盡故事運行器</a></span>
     <span>所有內容皆為模擬生成，可自由修改。</span>
   </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

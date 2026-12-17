@@ -8,7 +8,7 @@ const uniqueId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random
 
 const DATA = {
   worldPrefixes: ["玻璃", "逆潮", "靜火", "白霧", "長夜", "斷鐘", "青銅", "無月", "雨眠", "星塵", "空港", "迴聲"],
-  worldSuffixes: ["城", "群島", "列車", "邊境", "檔案館", "航線", "庭院", "地下河", "自治區", "觀測站", "劇院", "第七码頭"],
+  worldSuffixes: ["城", "群島", "列車", "邊境", "檔案館", "航線", "庭院", "地下河", "自治區", "觀測站", "劇院", "第七碼頭"],
   moods: ["潮濕而寧靜，所有秘密都比腳步慢半拍。", "天空總在錯誤的時間入夜，居民因此學會用聲音辨認彼此。", "記憶可以被買賣，但沒有人知道最初的價格。", "每逢整點，遠處就會有一扇不存在的門被關上。", "物件偶爾記得前任主人的夢，並在無人時低聲複述。", "道路會在雨後交換位置，只有迷路的人能抵達正確的地方。"],
   surnames: ["林", "沈", "周", "江", "白", "葉", "許", "顧", "蘇", "季", "黎", "夏", "余", "唐", "程", "溫"],
   givenNames: ["知夏", "望川", "以辰", "若棠", "遠青", "靜禾", "時雨", "洛安", "明澈", "南星", "言初", "未央", "昭野", "映真", "冬嵐", "予光", "折月", "聞舟"],
@@ -16,7 +16,7 @@ const DATA = {
   traits: ["說話前總會先看向門口", "從不使用完整的姓名", "能記住每一場雨的氣味", "害怕沒有影子的房間", "習慣替陌生人保守秘密", "相信物品比人更誠實", "總把真正的目的藏在玩笑裡", "會在緊張時倒著數秒", "拒絕談論三年前的冬天", "看得懂被塗掉的字"],
   goals: ["找回一段被自己出售的記憶", "證明某個已死之人仍在寄信", "離開每天重複的同一條街", "把一件危險物品送回原主人手中", "阻止午夜列車抵達不存在的終點", "找到城市地圖上被挖去的一角", "查明自己的名字為何出現在百年前的名冊", "讓一個沒有人記得的村莊重新出現"],
   secrets: ["其實已經見過明天發生的事故", "口袋裡藏著另一個人的身分證", "每晚醒來都會少掉一小段童年", "知道鐘聲真正是在倒數什麼", "曾親手刪除一份關於自己的檔案", "能聽見某件物品對持有者說謊", "並非第一次活過今天", "與失蹤事件中的影子有相同指紋"],
-  locations: ["沒有出口的月台", "被海水淹到二樓的圖書館", "凌晨三點才營業的舊書店", "城市最末端的白色鐘塔", "停電後仍亮著的劇院", "只收沒有地址信件的郵局", "每天縮短一公尺的長橋", "地下第七码頭", "廢棄氣象觀測站", "鏡子比窗戶多的旅館", "不存在於地圖上的安靜巷", "河流下方的候車室"],
+  locations: ["沒有出口的月台", "被海水淹到二樓的圖書館", "凌晨三點才營業的舊書店", "城市最末端的白色鐘塔", "停電後仍亮著的劇院", "只收沒有地址信件的郵局", "每天縮短一公尺的長橋", "地下第七碼頭", "廢棄氣象觀測站", "鏡子比窗戶多的旅館", "不存在於地圖上的安靜巷", "河流下方的候車室"],
   weather: ["細雨把街燈拉成金色長線", "無風的霧貼著地面移動", "天空落下極薄的灰", "遠方有雷聲，卻沒有任何雲", "冷風帶著潮濕紙張的味道", "陽光像從水底照上來"],
   itemAdjectives: ["生鏽的", "沒有指針的", "會發熱的", "寫滿陌生字跡的", "被鹽封住的", "只在黑暗中透明的", "比昨天更重的", "無法拍照的", "沾著紅土的", "持續倒數的"],
   itemNouns: ["懷錶", "錄音帶", "車票", "玻璃鑰匙", "黑色雨傘", "信封", "底片", "航海圖", "銀色鈴鐺", "房間號牌", "空藥瓶", "戲票", "舊名冊", "指南針"],
@@ -37,17 +37,23 @@ const els = {
   worldMood: byId("worldMood"), characterCount: byId("characterCount"), itemCount: byId("itemCount"), threadCount: byId("threadCount"),
   doorCount: byId("doorCount"), storyDoors: byId("storyDoors"), memoryList: byId("memoryList"), modal: byId("perspectiveModal"),
   perspectiveKicker: byId("perspectiveKicker"), perspectiveTitle: byId("perspectiveTitle"), perspectiveBody: byId("perspectiveBody"),
-  continuePerspectiveButton: byId("continuePerspectiveButton"), template: byId("storyEntryTemplate"),
+  continuePerspectiveButton: byId("continuePerspectiveButton"), template: byId("storyEntryTemplate"), exportButton: byId("exportButton"),
 };
 
 const MAX_VISIBLE_ENTRIES = 160;
 const MAX_SAVED_ENTRIES = 90;
 const STORAGE_KEY = "endless-story-runner-v1";
+const SPEED_KEY = "endless-story-runner-speed";
 let state = createEmptyState();
 let timer = null;
 let countdownTimer = null;
 let secondsUntilNext = 0;
 let activeDoorId = null;
+let unseenCount = 0;
+let followLatest = true;
+let lastStreamScrollTop = 0;
+let pausedInBackground = false;
+let focusBeforeModal = null;
 
 function createEmptyState() {
   return { version: 1, running: false, world: null, characters: [], items: [], threads: [], entries: [], doors: [], fragmentCount: 0, focusedThreadId: null };
@@ -152,21 +158,61 @@ function generateFragment({ forcedThreadId = null, forcedCharacterId = null } = 
   discoverStoryDoors(context); renderEntry(entry); renderAllPanels(); saveState(); scheduleNext();
 }
 
+const NARRATIVE = {
+  openingNew: [
+    (c) => `${c.weather}。${c.character.name}第一次出現在${c.location}時，旁人只知道這名${c.character.role}${c.character.trait}。`,
+    (c) => `沒有人記得${c.character.name}是什麼時候來到${c.location}的。${c.weather}，而這名${c.character.role}${c.character.trait}。`,
+    (c) => `${c.location}來了一張新面孔：${c.character.name}，自稱${c.character.role}。${c.weather}，大家很快發現，這個人${c.character.trait}。`
+  ],
+  openingReturn: [
+    (c) => `${c.character.name}再次回到${c.location}，${c.weather}。這次，${c.character.role}沒有假裝只是路過。`,
+    (c) => `${c.weather}。${c.character.name}又出現在${c.location}，像是去赴一場只有自己知道的約。`,
+    (c) => `${c.character.name}本來打算離開${c.location}，${c.weather}，腳步卻又把這名${c.character.role}帶了回來。`,
+    (c) => `已經是第 ${c.character.mentions} 次了——${c.character.name}站在${c.location}的陰影裡，${c.weather}。`
+  ],
+  eventNew: [
+    (c) => `後來被稱為「${c.thread.title}」的事件，就從這一刻開始：${c.thread.motif}。`,
+    (c) => `那天發生的事，後來被人們叫做「${c.thread.title}」：${c.thread.motif}。`
+  ],
+  eventRepeat: [
+    (c) => `「${c.thread.title}」又發生了。${c.action}。`,
+    (c) => `又一次，「${c.thread.title}」。這回${c.action}。`,
+    (c) => `有人低聲提起「${c.thread.title}」——就在那時，${c.action}。`
+  ],
+  itemNew: [
+    (c) => `${c.character.name}在現場發現${c.item.name}；它${c.item.origin}，卻像早就知道自己會被誰撿起。`,
+    (c) => `${c.character.name}的口袋裡多了一件${c.item.name}。沒有人知道它從哪裡來，只聽說它${c.item.origin}。`
+  ],
+  itemRepeat: [
+    (c) => `那件${c.item.name}竟再次出現。${c.character.name}握住它時，${c.sensory}。`,
+    (c) => `${c.item.name}又回到了${c.character.name}手上，${c.sensory}。`,
+    (c) => `${c.character.name}再一次看見${c.item.name}，這次它擺放的位置，比上回更接近真相。`
+  ],
+  middleWithSecondary: [
+    (c) => `${c.secondary.name}比任何人更早認出這個徵兆，只低聲說：「${pick(DATA.dialogueOpeners)}」`,
+    (c) => `${c.secondary.name}從人群中走出來，把一句話塞進${c.character.name}耳裡：「${pick(DATA.dialogueOpeners)}」`,
+    (c) => `${c.secondary.name}遠遠看著這一切，沒有上前，只在離開前留下一句：「${pick(DATA.dialogueOpeners)}」`
+  ],
+  middleAlone: [
+    (c) => `${c.character.name}想起自己的目標——${c.character.goal}——並突然明白，這並不是偶然。`,
+    (c) => `${c.character.name}一直想${c.character.goal}，而眼前的一切，正好指向那個方向。`
+  ],
+  endings: [
+    (c) => `${c.consequence}。而${c.character.name}沒有告訴任何人：${c.character.secret}。`,
+    (c) => `${c.consequence}。離開前，${c.character.name}把${c.item.name}藏在只有自己知道的位置，卻沒發現有人已經先在那裡留下記號。`,
+    (c) => `${c.consequence}。當眾人散去，${c.item.name}裡傳出一句極輕的話，正好叫出了${c.character.name}的全名。`,
+    (c) => `${c.consequence}。${c.character.name}決定繼續追查，但第一步不是尋找答案，而是找出誰正在改寫問題。`,
+    (c) => `${c.consequence}。沒有人注意到，${c.location}的某扇窗後，有人把這一幕寫進了筆記本。`,
+    (c) => `${c.consequence}。${c.character.name}在心裡記下了日期，彷彿早就知道這一天會被反覆提起。`
+  ]
+};
+
 function composeNarrative(ctx) {
-  const { character, item, thread, secondary, isNewCharacter, isNewItem, isNewThread, location, weather, sensory, action, consequence } = ctx;
-  const opening = isNewCharacter
-    ? `${weather}。${character.name}第一次出現在${location}時，旁人只知道這名${character.role}${character.trait}。`
-    : `${character.name}再次回到${location}，${weather}。這次，${character.role}沒有假裝只是路過。`;
-  const eventLine = isNewThread ? `後來被稱為「${thread.title}」的事件，就從這一刻開始：${thread.motif}。` : `「${thread.title}」又發生了。${action}。`;
-  const itemLine = isNewItem ? `${character.name}在現場發現${item.name}；它${item.origin}，卻像早就知道自己會被誰撿起。` : `那件${item.name}竟再次出現。${character.name}握住它時，${sensory}。`;
-  const middle = secondary ? `${secondary.name}比任何人更早認出這個徵兆，只低聲說：「${pick(DATA.dialogueOpeners)}」` : `${character.name}想起自己的目標——${character.goal}——並突然明白，這並不是偶然。`;
-  const endings = [
-    `${consequence}。而${character.name}沒有告訴任何人：${character.secret}。`,
-    `${consequence}。離開前，${character.name}把${item.name}藏在只有自己知道的位置，卻沒發現有人已經先在那裡留下記號。`,
-    `${consequence}。當眾人散去，${item.name}裡傳出一句極輕的話，正好叫出了${character.name}的全名。`,
-    `${consequence}。${character.name}決定繼續追查，但第一步不是尋找答案，而是找出誰正在改寫問題。`
-  ];
-  return `${opening} ${eventLine} ${itemLine} ${middle} ${pick(endings)}`;
+  const opening = pick(ctx.isNewCharacter ? NARRATIVE.openingNew : NARRATIVE.openingReturn)(ctx);
+  const eventLine = pick(ctx.isNewThread ? NARRATIVE.eventNew : NARRATIVE.eventRepeat)(ctx);
+  const itemLine = pick(ctx.isNewItem ? NARRATIVE.itemNew : NARRATIVE.itemRepeat)(ctx);
+  const middle = pick(ctx.secondary ? NARRATIVE.middleWithSecondary : NARRATIVE.middleAlone)(ctx);
+  return `${opening}${eventLine}${itemLine}${middle}${pick(NARRATIVE.endings)(ctx)}`;
 }
 
 function discoverStoryDoors({ character, item, thread }) {
@@ -188,7 +234,8 @@ function discoverStoryDoors({ character, item, thread }) {
   state.doors = state.doors.slice(0, 12);
 }
 
-function renderEntry(entry, { skipAnimation = false } = {}) {
+function renderEntry(entry, { skipAnimation = false, restoring = false } = {}) {
+  const stickToBottom = restoring || followLatest || isNearBottom(els.storyStream);
   const fragment = els.template.content.cloneNode(true);
   const article = fragment.querySelector("article");
   if (skipAnimation) article.style.animation = "none";
@@ -205,7 +252,13 @@ function renderEntry(entry, { skipAnimation = false } = {}) {
   for (const tag of tagData) { const span = document.createElement("span"); span.className = `entry-tag ${tag.type}`; span.textContent = tag.value; tags.appendChild(span); }
   els.storyStream.appendChild(fragment);
   while (els.storyStream.querySelectorAll(".story-entry:not(.prologue)").length > MAX_VISIBLE_ENTRIES) els.storyStream.querySelector(".story-entry:not(.prologue)")?.remove();
-  if (isNearBottom(els.storyStream) || state.running) requestAnimationFrame(() => { els.storyStream.scrollTop = els.storyStream.scrollHeight; });
+  if (stickToBottom) requestAnimationFrame(() => { els.storyStream.scrollTop = els.storyStream.scrollHeight; });
+  else if (!restoring) { unseenCount += 1; updateLatestButton(); }
+}
+
+function updateLatestButton() {
+  els.scrollLatestButton.textContent = unseenCount > 0 ? `${unseenCount} 段新劇情 ↓` : "前往最新劇情 ↓";
+  els.scrollLatestButton.classList.toggle("has-new", unseenCount > 0);
 }
 
 function renderAllPanels() {
@@ -223,6 +276,7 @@ function renderDoors() {
   for (const door of state.doors) {
     const button = document.createElement("button"); button.className = "door-button"; button.type = "button"; button.dataset.doorId = door.id;
     const type = document.createElement("span"); type.className = "door-type"; type.textContent = door.type === "character" ? "CHARACTER POV" : door.type === "item" ? "OBJECT THREAD" : "EVENT THREAD";
+    if (!door.visits) { button.classList.add("is-new"); const badge = document.createElement("em"); badge.className = "door-new"; badge.textContent = "新"; type.appendChild(badge); }
     const title = document.createElement("strong"); title.textContent = door.title;
     const subtitle = document.createElement("span"); subtitle.textContent = door.subtitle;
     button.append(type, title, subtitle); button.addEventListener("click", () => openPerspective(door.id)); els.storyDoors.appendChild(button);
@@ -249,7 +303,7 @@ function openPerspective(doorId) {
   const door = state.doors.find((entry) => entry.id === doorId); if (!door) return;
   const character = state.characters.find((entry) => entry.id === door.characterId); const thread = state.threads.find((entry) => entry.id === door.threadId);
   const item = door.type === "item" ? state.items.find((entry) => entry.id === door.targetId) : null; if (!character) return;
-  activeDoorId = door.id; door.visits += 1;
+  focusBeforeModal = document.activeElement; activeDoorId = door.id; door.visits += 1; renderDoors();
   els.perspectiveKicker.textContent = door.type === "character" ? "CHARACTER — FIRST PERSON" : door.type === "item" ? "OBJECT — FIRST PERSON" : "EVENT — FIRST PERSON";
   els.perspectiveTitle.textContent = door.title; els.perspectiveBody.replaceChildren();
   for (const text of buildFirstPersonStory(character, thread, item, door)) { const paragraph = document.createElement("p"); paragraph.textContent = text; els.perspectiveBody.appendChild(paragraph); }
@@ -272,7 +326,12 @@ function findLinkedItem(character, thread) {
   return state.items.find((entry) => ids.includes(entry.id)) || null;
 }
 
-function closePerspective() { els.modal.hidden = true; document.body.classList.remove("modal-open"); activeDoorId = null; }
+function closePerspective() {
+  els.modal.hidden = true; document.body.classList.remove("modal-open");
+  const door = state.doors.find((entry) => entry.id === activeDoorId); activeDoorId = null;
+  const target = (door && els.storyDoors.querySelector(`[data-door-id="${door.id}"]`)) || (focusBeforeModal?.isConnected ? focusBeforeModal : null);
+  target?.focus(); focusBeforeModal = null;
+}
 
 function continuePerspective() {
   const door = state.doors.find((entry) => entry.id === activeDoorId); if (!door) return closePerspective();
@@ -285,10 +344,17 @@ function startEngine() {
   if (state.fragmentCount === 0) generateFragment(); else scheduleNext(450); saveState();
 }
 
-function stopEngine() { state.running = false; clearTimers(); renderRunningState(); saveState(); }
+function stopEngine() { state.running = false; pausedInBackground = false; clearTimers(); renderRunningState(); saveState(); }
+
+function handleVisibilityChange() {
+  if (!state.running) return;
+  if (document.hidden) { clearTimers(); pausedInBackground = true; els.nextPulse.textContent = "分頁在背景，暫停生成；回來後自動繼續"; }
+  else if (pausedInBackground) { pausedInBackground = false; scheduleNext(800); }
+}
 
 function scheduleNext(overrideDelay = null) {
   clearTimers(); if (!state.running) return;
+  if (document.hidden) { pausedInBackground = true; els.nextPulse.textContent = "分頁在背景，暫停生成；回來後自動繼續"; return; }
   const delay = overrideDelay ?? Number(els.speedSelect.value); secondsUntilNext = Math.max(1, Math.ceil(delay / 1000)); updateCountdownText();
   countdownTimer = window.setInterval(() => { secondsUntilNext -= 1; updateCountdownText(); }, 1000);
   timer = window.setTimeout(() => generateFragment(), delay);
@@ -301,9 +367,34 @@ function renderRunningState() { els.startButton.disabled = state.running; els.st
 function resetWorld() {
   const wasRunning = state.running; clearTimers(); state = createEmptyState(); state.world = createWorld();
   els.storyStream.querySelectorAll(".story-entry:not(.prologue)").forEach((entry) => entry.remove());
-  const prologue = els.storyStream.querySelector(".prologue");
-  if (prologue) { prologue.querySelector("time").textContent = "新世界已建立"; prologue.querySelector("p").textContent = `${state.world.name}已生成。按下「開始」，讓時間第一次向前。`; }
+  let prologue = els.storyStream.querySelector(".prologue");
+  if (!prologue) { prologue = createPrologue(); els.storyStream.prepend(prologue); }
+  prologue.querySelector("time").textContent = "新世界已建立"; prologue.querySelector("p").textContent = `${state.world.name}已生成。按下「開始」，讓時間第一次向前。`;
+  unseenCount = 0; followLatest = true; updateLatestButton();
   state.running = wasRunning; renderAllPanels(); saveState(); if (wasRunning) generateFragment();
+}
+
+function createPrologue() {
+  const article = document.createElement("article"); article.className = "story-entry prologue";
+  const meta = document.createElement("div"); meta.className = "entry-meta";
+  meta.append(Object.assign(document.createElement("span"), { textContent: "序章" }), document.createElement("time"));
+  article.append(meta, document.createElement("p"));
+  return article;
+}
+
+function exportStory() {
+  if (!state.entries.length) { els.nextPulse.textContent = "還沒有劇情可以匯出，先按「開始」吧。"; return; }
+  const pad = (n) => String(n).padStart(3, "0");
+  const lines = [`《${state.world?.name || "未命名世界"}》`, state.world?.mood || "", ""];
+  if (state.fragmentCount > state.entries.length) lines.push(`（共 ${state.fragmentCount} 段，此處保留最近 ${state.entries.length} 段）`, "");
+  for (const entry of state.entries) lines.push(`— 片段 ${pad(entry.index)} —`, entry.text, "");
+  lines.push("【登場人物】", ...state.characters.map((c) => `${c.name}｜${c.role}｜${c.trait}`), "");
+  lines.push("【關鍵物品】", ...state.items.map((i) => `${i.name}：${i.origin}`), "");
+  lines.push("【事件】", ...state.threads.map((t) => `「${t.title}」重複 ${t.mentions} 次`));
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement("a"), { href: url, download: `${state.world?.name || "endless-story"}.txt` });
+  document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
 }
 
 function saveState() {
@@ -322,20 +413,33 @@ function loadState() {
 
 function restoreEntries() {
   if (!state.entries.length) return; const prologue = els.storyStream.querySelector(".prologue"); if (prologue) prologue.remove();
-  state.entries.forEach((entry) => renderEntry(entry, { skipAnimation: true })); requestAnimationFrame(() => { els.storyStream.scrollTop = els.storyStream.scrollHeight; });
+  state.entries.forEach((entry) => renderEntry(entry, { skipAnimation: true, restoring: true })); requestAnimationFrame(() => { els.storyStream.scrollTop = els.storyStream.scrollHeight; });
 }
 
 function isNearBottom(element) { return element.scrollHeight - element.scrollTop - element.clientHeight < 110; }
 
 function bindEvents() {
   els.startButton.addEventListener("click", startEngine); els.stopButton.addEventListener("click", stopEngine); els.newWorldButton.addEventListener("click", resetWorld);
-  els.speedSelect.addEventListener("change", () => { if (state.running) scheduleNext(); });
-  els.scrollLatestButton.addEventListener("click", () => { els.storyStream.scrollTo({ top: els.storyStream.scrollHeight, behavior: "smooth" }); });
+  els.speedSelect.addEventListener("change", () => { try { localStorage.setItem(SPEED_KEY, els.speedSelect.value); } catch {} if (state.running) scheduleNext(); });
+  els.scrollLatestButton.addEventListener("click", () => { followLatest = true; els.storyStream.scrollTo({ top: els.storyStream.scrollHeight, behavior: "smooth" }); unseenCount = 0; updateLatestButton(); });
+  els.storyStream.addEventListener("scroll", () => {
+    // 往上捲代表正在讀舊段落：停止自動跟隨；回到底部時恢復
+    const top = els.storyStream.scrollTop;
+    if (isNearBottom(els.storyStream)) { followLatest = true; if (unseenCount) { unseenCount = 0; updateLatestButton(); } }
+    else if (top < lastStreamScrollTop - 4) followLatest = false;
+    lastStreamScrollTop = top;
+  }, { passive: true });
+  els.exportButton.addEventListener("click", exportStory);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
   els.continuePerspectiveButton.addEventListener("click", continuePerspective);
   document.querySelectorAll("[data-close-modal]").forEach((button) => button.addEventListener("click", closePerspective));
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !els.modal.hidden) closePerspective(); });
   window.addEventListener("beforeunload", saveState);
 }
 
-function init() { loadState(); bindEvents(); restoreEntries(); renderAllPanels(); }
+function restoreSpeed() {
+  try { const saved = localStorage.getItem(SPEED_KEY); if (saved && [...els.speedSelect.options].some((o) => o.value === saved)) els.speedSelect.value = saved; } catch {}
+}
+
+function init() { loadState(); restoreSpeed(); bindEvents(); restoreEntries(); renderAllPanels(); }
 init();
